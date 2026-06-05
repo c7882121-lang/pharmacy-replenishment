@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>急診針劑藥品撥補系統</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Segoe UI","Microsoft JhengHei",Arial,sans-serif;
+  min-height:100vh;
+  color:#2f3a45;
+  background:
+    radial-gradient(circle at 12% 15%, rgba(93,190,220,.28) 0, rgba(93,190,220,0) 28%),
+    radial-gradient(circle at 88% 12%, rgba(154,215,235,.34) 0, rgba(154,215,235,0) 26%),
+    radial-gradient(circle at 18% 82%, rgba(196,231,242,.42) 0, rgba(196,231,242,0) 30%),
+    linear-gradient(180deg,#eef9fc 0%,#d9eef7 48%,#f7fbfd 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  opacity:.34;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,.45) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,.45) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255,255,255,.45) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,.45) 75%);
+  background-size:38px 38px;
+  background-position:0 0,0 19px,19px -19px,-19px 0;
+}
+body::after{
+  content:"✚";
+  position:fixed;
+  right:5vw;
+  bottom:8vh;
+  font-size:180px;
+  font-weight:900;
+  color:rgba(31,143,203,.055);
+  pointer-events:none;
+  z-index:-1;
+}
+.hidden{display:none!important}
+.hospital{font-size:15px;color:#5d7486;letter-spacing:1px;margin-bottom:6px}
+.system-title{font-size:24px;font-weight:900;color:#2476a8}
+.subtitle{font-size:14px;color:#4b6f84;margin-top:5px}
+.user-info{margin-top:12px;display:inline-block;padding:7px 12px;border-radius:999px;background:#eef7fb;color:#2476a8;font-size:13px;font-weight:800}
+button{cursor:pointer}
+
+#loginView{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+.login-card{width:360px;background:#fff;border-radius:24px;padding:34px 30px 26px;box-shadow:0 12px 35px rgba(30,80,120,.16);text-align:center}
+.login-card .hospital{font-size:16px;margin-bottom:8px}
+.login-card .system-title{font-size:26px;font-weight:800;margin-bottom:6px}
+.login-card .subtitle{font-size:16px;margin-bottom:24px}
+.form-label{text-align:left;font-size:14px;font-weight:600;margin:14px 0 6px;color:#3d5363}
+.login-card input,.login-card select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #cfdde6;background:#f8fbfd;font-size:15px;outline:none}
+.login-card input:focus,.login-card select:focus{border-color:#2f9ed8;box-shadow:0 0 0 3px rgba(47,158,216,.14);background:#fff}
+.notice{margin-top:14px;padding:12px;border-radius:14px;background:#fff8e8;color:#8a6100;font-size:13px;line-height:1.5;text-align:left}
+.error{min-height:20px;color:#d64545;font-size:13px;margin-top:10px}
+.login-btn{width:100%;margin-top:12px;padding:14px;border:none;border-radius:16px;background:linear-gradient(135deg,#1f8fcb,#42b8e8);color:#fff;font-size:16px;font-weight:700;box-shadow:0 8px 18px rgba(31,143,203,.26)}
+.footer{margin-top:22px;font-size:12px;color:#718191;line-height:1.7}.footer strong{color:#506273}.copyright{margin-top:8px;color:#9aa8b3;font-size:11px}
+
+.app-page{max-width:920px;margin:0 auto;padding:18px 14px 120px}
+.ipd-page{max-width:1100px;margin:0 auto;padding:18px 14px 120px}
+.header-card{background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 12px 35px rgba(30,80,120,.16);text-align:center;margin-bottom:16px}
+.search-box,.toolbar{background:#fff;padding:14px;border-radius:20px;box-shadow:0 8px 24px rgba(30,80,120,.12);margin-bottom:14px}
+.search-box input,.toolbar input{width:100%;padding:13px 14px;border-radius:14px;border:1px solid #cfdde6;background:#f8fbfd;font-size:15px;outline:none}
+.storage-tabs{
+  display:flex;
+  gap:8px;
+  margin:-4px 0 14px;
+  background:#fff;
+  padding:10px;
+  border-radius:18px;
+  box-shadow:0 8px 24px rgba(30,80,120,.10);
+}
+.storage-tabs button{
+  flex:1;
+  padding:11px 10px;
+  border:none;
+  border-radius:14px;
+  background:#eef7fb;
+  color:#2476a8;
+  font-size:15px;
+  font-weight:900;
+}
+.storage-tabs button.active{
+  background:linear-gradient(135deg,#1f8fcb,#42b8e8);
+  color:#fff;
+  box-shadow:0 8px 18px rgba(31,143,203,.22);
+}
+.storage-tabs button .count{
+  display:inline-block;
+  margin-left:4px;
+  font-size:12px;
+  opacity:.85;
+}
+.card{background:#fff;border-radius:22px;padding:17px;margin-bottom:12px;box-shadow:0 8px 24px rgba(30,80,120,.12)}
+.submitted{opacity:.55}
+.drug-row{display:grid;grid-template-columns:90px 70px 1.2fr 210px 220px;gap:12px;align-items:center;text-align:left}
+.col{min-width:0}.storage-col{font-size:22px;font-weight:900;color:#1f8fcb;text-align:center;background:#eef7fb;padding:10px 8px;border-radius:14px}
+.drug-col{font-size:17px;font-weight:800;color:#2476a8;line-height:1.4}
+.info-col{font-size:15px;font-weight:700;color:#4a6578;line-height:1.8;background:#f8fbfd;padding:8px 14px;border-radius:14px;white-space:nowrap;text-align:left}
+.note{margin-top:6px;font-size:13px;font-weight:800;color:#c47a00}
+.qty-col{display:flex;align-items:center;justify-content:flex-end;gap:4px}.qty-buttons{display:flex;gap:5px}
+.qty-buttons button,.qty-control button{padding:6px 8px;border:none;border-radius:12px;background:#e8f4fb;color:#2476a8;font-weight:800;min-width:36px}
+.qty-buttons .max-btn{background:#fff4cc!important;color:#8a6100!important;border:1px solid #f3cf63!important;font-weight:900;min-width:46px;padding:6px 9px;box-shadow:none!important}
+.drug-img{width:56px;height:56px;object-fit:contain;background:#f8fbfd;border-radius:12px;padding:4px;border:1px solid #e3eef5}
+.drug-img-wrap{display:flex;justify-content:center;align-items:center}
+.qty-input{width:62px;padding:8px;text-align:center;border-radius:14px;border:1px solid #cfdde6;background:#fff;font-size:14.5px;font-weight:800;color:#1f8fcb}
+
+.submit-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(920px,calc(100% - 28px));background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:22px;padding:12px;box-shadow:0 12px 35px rgba(30,80,120,.18)}
+.submit-btn{width:100%;padding:14px;border:none;border-radius:16px;background:linear-gradient(135deg,#1f8fcb,#42b8e8);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 18px rgba(31,143,203,.26)}
+.secondary-btn{width:100%;margin-top:8px;padding:10px;border:none;border-radius:14px;background:#f8fbfd;color:#5d7486;font-size:14px}
+
+.summary-bar{background:#fff;color:#2476a8;font-size:15px;font-weight:900;padding:12px 16px;border-radius:18px;margin-bottom:12px;box-shadow:0 8px 24px rgba(30,80,120,.10)}
+.order-card{background:#fff;border-radius:22px;padding:14px 17px;margin-bottom:12px;box-shadow:0 8px 24px rgba(30,80,120,.12)}
+.order-row{display:grid;grid-template-columns:40px 110px 60px 1fr 140px 220px 150px;gap:10px;align-items:center}
+.select-col{text-align:center}.storage{font-size:24px;font-weight:900;color:#1f8fcb;text-align:center;background:#eef7fb;padding:12px 8px;border-radius:14px}
+.drug{font-size:18px;font-weight:900;color:#2476a8;line-height:1.4;text-align:left;justify-self:start;align-self:center}
+.req{font-size:16px;font-weight:800;text-align:center;background:#f8fbfd;padding:12px 8px;border-radius:12px}.req b{color:#c47a00}
+.qty-control{display:flex;align-items:center;justify-content:center;gap:6px}.qty-control input{width:82px;padding:10px;text-align:center;border-radius:14px;border:1px solid #cfdde6;font-size:17px;font-weight:900;color:#1f8fcb}
+.status-select{width:100%;padding:10px;border-radius:12px;border:1px solid #cfdde6;font-size:15px;font-weight:800}
+.status-pending{background:#eef7fb;color:#2476a8}.status-ok{background:#e8f7ef;color:#138a4b}.status-stockout{background:#fff1f1;color:#c0392b}.status-edit{background:#fff8e8;color:#c47a00}
+.bottom-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(1100px,calc(100% - 28px));background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-radius:22px;padding:12px;box-shadow:0 12px 35px rgba(30,80,120,.18);display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bottom-bar button{padding:14px;border:none;border-radius:16px;font-size:16px;font-weight:900}.btn-select{background:#eef7fb;color:#2476a8}.btn-submit{background:linear-gradient(135deg,#1f8fcb,#42b8e8);color:#fff}.btn-back{background:#f8fbfd;color:#5d7486}
+.loading,.empty{text-align:center;color:#5d7486;padding:24px;background:#fff;border-radius:20px;box-shadow:0 8px 24px rgba(30,80,120,.10)}
+@media(max-width:760px){.drug-row{grid-template-columns:72px 1fr}.info-col,.qty-col{grid-column:1/-1}.qty-col{justify-content:center}.order-row{grid-template-columns:50px 80px 1fr}.req,.qty-control,.status-wrap{grid-column:1/-1}.bottom-bar{grid-template-columns:1fr}}
+
+/* 圖片彈窗放大 */
+.image-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.72);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  padding:24px;
+}
+.image-modal.show{display:flex;}
+.image-modal-content{
+  position:relative;
+  max-width:min(92vw,760px);
+  max-height:86vh;
+  background:#fff;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);
+}
+.image-modal-content img{
+  display:block;
+  max-width:100%;
+  max-height:74vh;
+  object-fit:contain;
+  border-radius:16px;
+  background:#f8fbfd;
+}
+.image-modal-close{
+  position:absolute;
+  top:-14px;
+  right:-14px;
+  width:38px;
+  height:38px;
+  border:none;
+  border-radius:50%;
+  background:#fff;
+  color:#2476a8;
+  font-size:22px;
+  font-weight:900;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  cursor:pointer;
+}
+.drug-img{cursor:pointer;}
+
+
+/* ===== 醫療玻璃感完整版 UI ===== */
+.login-card,
+.header-card,
+.search-box,
+.toolbar,
+.storage-tabs,
+.card,
+.order-card,
+.summary-bar,
+.notice,
+.submit-bar,
+.bottom-bar,
+.loading,
+.empty{
+  background:rgba(255,255,255,.76)!important;
+  backdrop-filter:blur(16px) saturate(135%);
+  -webkit-backdrop-filter:blur(16px) saturate(135%);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:0 16px 42px rgba(34,96,128,.15), inset 0 1px 0 rgba(255,255,255,.75)!important;
+}
+
+.login-card{
+  position:relative;
+  overflow:hidden;
+}
+.login-card::before,
+.header-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(66,184,232,.16), transparent 32%),
+    radial-gradient(circle at 92% 12%, rgba(31,143,203,.10), transparent 30%);
+}
+.header-card{
+  position:relative;
+  overflow:hidden;
+}
+.hospital{
+  color:#527083!important;
+}
+.system-title{
+  color:#1f7fae!important;
+  letter-spacing:.3px;
+}
+.subtitle{
+  color:#5a7c91!important;
+}
+.user-info{
+  background:rgba(238,247,251,.82)!important;
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+.login-card input,
+.login-card select,
+.search-box input,
+.toolbar input,
+.qty-input,
+.qty-control input,
+.status-select{
+  background:rgba(248,251,253,.82)!important;
+  border:1px solid rgba(190,216,229,.88)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.login-card input:focus,
+.login-card select:focus,
+.search-box input:focus,
+.toolbar input:focus,
+.qty-input:focus,
+.qty-control input:focus,
+.status-select:focus{
+  outline:none;
+  border-color:#48aede!important;
+  box-shadow:0 0 0 4px rgba(72,174,222,.15), inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+
+.login-btn,
+.submit-btn,
+.btn-submit,
+.storage-tabs button.active{
+  background:linear-gradient(135deg,#1f8fcb 0%,#49bbe7 55%,#7ed3f0 100%)!important;
+  box-shadow:0 10px 24px rgba(31,143,203,.26)!important;
+}
+.login-btn:hover,
+.submit-btn:hover,
+.btn-submit:hover,
+.storage-tabs button:hover,
+.qty-buttons button:hover,
+.qty-control button:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.02);
+}
+
+.storage-col,
+.storage,
+.info-col,
+.req{
+  background:rgba(238,247,251,.82)!important;
+  border:1px solid rgba(255,255,255,.72);
+}
+.qty-buttons button,
+.qty-control button,
+.btn-select,
+.secondary-btn,
+.btn-back,
+.storage-tabs button{
+  background:rgba(232,244,251,.86)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+}
+.qty-buttons .max-btn{background:#fff4cc!important;color:#8a6100!important;border:1px solid #f3cf63!important;font-weight:900;min-width:46px;padding:6px 9px;box-shadow:none!important}
+.drug-img{
+  background:rgba(255,255,255,.72)!important;
+  box-shadow:0 6px 16px rgba(30,80,120,.10);
+}
+.note{
+  background:none;
+  border-radius:0;
+  padding:0;
+  display:block;
+}
+.image-modal-content{
+  background:rgba(255,255,255,.88)!important;
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+  border:1px solid rgba(255,255,255,.75);
+}
+
+/* 柔和浮水印裝飾 */
+#edView .app-page::before,
+#ipdView .ipd-page::before{
+  content:"";
+  position:fixed;
+  top:95px;
+  left:24px;
+  width:170px;
+  height:170px;
+  border-radius:42px;
+  background:
+    linear-gradient(90deg, transparent 42%, rgba(31,143,203,.055) 42%, rgba(31,143,203,.055) 58%, transparent 58%),
+    linear-gradient(0deg, transparent 42%, rgba(31,143,203,.055) 42%, rgba(31,143,203,.055) 58%, transparent 58%);
+  transform:rotate(-10deg);
+  pointer-events:none;
+  z-index:-1;
+}
+
+
+/* ===== 緊湊修正版：急診申請列 ===== */
+.drug-row{
+  grid-template-columns:90px 70px 1.2fr 170px 250px!important;
+}
+.info-col{
+  max-width:170px!important;
+  padding:8px 10px!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+.qty-col{
+  gap:5px!important;
+}
+.qty-buttons button{
+  padding:7px 9px!important;
+  min-width:40px!important;
+}
+.qty-buttons .max-btn{background:#fff4cc!important;color:#8a6100!important;border:1px solid #f3cf63!important;font-weight:900;min-width:46px;padding:6px 9px;box-shadow:none!important}
+.qty-input{
+  width:68px!important;
+  padding:9px!important;
+}
+
+
+/* ===== 最終緊湊修正版 ===== */
+.drug-row{
+  grid-template-columns:90px 70px 1.2fr 210px 220px!important;
+}
+.info-col{
+  max-width:140px!important;
+  text-align:left!important;
+  padding:8px 14px!important;
+}
+.qty-col{
+  gap:4px!important;
+}
+.qty-buttons button{
+  min-width:36px!important;
+  padding:6px 8px!important;
+}
+.qty-buttons .max-btn{
+  background:#fff4cc!important;
+  color:#8a6100!important;
+  border:1px solid #f3cf63!important;
+  min-width:46px!important;
+  padding:6px 9px!important;
+}
+.qty-input{
+  width:62px!important;
+  padding:8px!important;
+}
+
+
+/* 員編姓名預覽 */
+#staffNamePreview{
+  background:rgba(238,247,251,.72);
+  border:1px solid rgba(255,255,255,.72);
+  border-radius:12px;
+  padding:7px 10px;
+  margin-top:8px!important;
+}
+#staffNamePreview:empty{
+  background:transparent;
+  border-color:transparent;
+  padding:0;
+}
+
+
+/* ===== 住院頁 1100px 舒適版：單列不爆版 ===== */
+.ipd-page{
+  max-width:1100px!important;
+  margin:0 auto!important;
+  padding:18px 14px 120px!important;
+}
+
+.order-card{
+  padding:13px 16px!important;
+}
+
+.order-row{
+  display:grid!important;
+  grid-template-columns:36px 100px 58px minmax(150px,1fr) 128px 245px 138px!important;
+  gap:9px!important;
+  align-items:center!important;
+}
+
+.order-row .select-col{
+  text-align:center!important;
+}
+
+.order-row .storage{
+  font-size:23px!important;
+  padding:10px 6px!important;
+}
+
+.order-row .drug-img{
+  width:52px!important;
+  height:52px!important;
+}
+
+.order-row .drug{
+  font-size:17px!important;
+  line-height:1.35!important;
+  white-space:normal!important;
+}
+
+.order-row .req{
+  font-size:15px!important;
+  padding:10px 8px!important;
+  white-space:nowrap!important;
+}
+
+.order-row .qty-control{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:4px!important;
+}
+
+.order-row .qty-control button{
+  min-width:34px!important;
+  padding:6px 7px!important;
+  font-size:14px!important;
+  border-radius:11px!important;
+}
+
+.order-row .qty-control input{
+  width:64px!important;
+  padding:8px!important;
+  font-size:16px!important;
+  border-radius:12px!important;
+}
+
+.order-row .status-select{
+  width:100%!important;
+  min-width:0!important;
+  padding:9px 8px!important;
+  font-size:14px!important;
+  border-radius:12px!important;
+}
+
+.bottom-bar{
+  width:min(1100px,calc(100% - 28px))!important;
+}
+
+
+/* ===== 9.5吋平板舒適版 (768~1100px) ===== */
+@media (min-width:768px) and (max-width:1100px){
+
+  .app-page,
+  .ipd-page{
+    width:100%!important;
+    padding:14px 12px 110px!important;
+  }
+
+  .header-card{
+    padding:20px 18px!important;
+    border-radius:22px!important;
+  }
+
+  /* 急診頁 */
+  .drug-row{
+    grid-template-columns:80px 60px 1fr 150px 180px!important;
+    gap:8px!important;
+  }
+
+  .storage-col{
+    font-size:20px!important;
+    padding:8px 6px!important;
+  }
+
+  .drug-col{
+    font-size:15px!important;
+    line-height:1.35!important;
+  }
+
+  .info-col{
+    max-width:150px!important;
+    font-size:13px!important;
+    padding:8px 10px!important;
+    white-space:normal!important;
+  }
+
+  .drug-img{
+    width:48px!important;
+    height:48px!important;
+  }
+
+  .qty-buttons button{
+    min-width:32px!important;
+    padding:5px 7px!important;
+    font-size:13px!important;
+  }
+
+  .qty-input{
+    width:56px!important;
+    font-size:14px!important;
+    padding:7px!important;
+  }
+
+  .submit-bar{
+    width:min(860px,calc(100% - 24px))!important;
+  }
+
+  /* 住院頁 */
+  .order-row{
+    grid-template-columns:34px 78px 52px minmax(120px,1fr) 110px 200px 120px!important;
+    gap:7px!important;
+  }
+
+  .order-row .storage{
+    font-size:20px!important;
+    padding:8px 5px!important;
+  }
+
+  .order-row .drug{
+    font-size:15px!important;
+    line-height:1.3!important;
+  }
+
+  .order-row .drug-img{
+    width:46px!important;
+    height:46px!important;
+  }
+
+  .order-row .req{
+    font-size:13px!important;
+    padding:8px 6px!important;
+  }
+
+  .order-row .qty-control{
+    gap:3px!important;
+  }
+
+  .order-row .qty-control button{
+    min-width:30px!important;
+    padding:5px 6px!important;
+    font-size:13px!important;
+  }
+
+  .order-row .qty-control input{
+    width:56px!important;
+    font-size:14px!important;
+    padding:7px!important;
+  }
+
+  .order-row .status-select{
+    font-size:13px!important;
+    padding:8px 6px!important;
+  }
+
+  .bottom-bar{
+    width:min(920px,calc(100% - 24px))!important;
+    gap:6px!important;
+  }
+
+  .bottom-bar button{
+    font-size:14px!important;
+    padding:12px!important;
+  }
+}
+
+
+
+/* =========================================================
+   三段式響應式舒適版：桌機 / 9.5吋平板 / 手機
+   僅調整版面，不更動功能與 JavaScript
+   ========================================================= */
+
+/* 共通：避免輸入框在觸控裝置過小 */
+input, select, button{
+  -webkit-tap-highlight-color:transparent;
+}
+.card, .order-card{
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+
+/* 桌機版：維持寬版資訊密度 */
+@media (min-width:1101px){
+  .app-page{max-width:920px!important;padding:20px 14px 124px!important;}
+  .ipd-page{max-width:1100px!important;padding:20px 14px 124px!important;}
+  .header-card{padding:24px 22px!important;}
+  .drug-row{grid-template-columns:90px 70px minmax(180px,1.2fr) 210px 220px!important;gap:12px!important;}
+  .order-row{grid-template-columns:36px 100px 58px minmax(160px,1fr) 128px 245px 138px!important;gap:9px!important;}
+}
+
+/* 9.5吋平板舒適版：主要斷點，讓單列可讀、按鈕可點 */
+@media (min-width:761px) and (max-width:1100px){
+  body{font-size:15px!important;}
+  .app-page,
+  .ipd-page{
+    width:100%!important;
+    max-width:960px!important;
+    padding:16px 12px 128px!important;
+  }
+  .header-card{
+    padding:20px 18px!important;
+    border-radius:22px!important;
+    margin-bottom:14px!important;
+  }
+  .system-title{font-size:23px!important;}
+  .subtitle{font-size:14px!important;}
+  .search-box,.toolbar,.storage-tabs{
+    margin-bottom:12px!important;
+    border-radius:18px!important;
+  }
+  .search-box input,.toolbar input{
+    padding:13px 14px!important;
+    font-size:15px!important;
+  }
+  .storage-tabs{
+    gap:7px!important;
+    padding:9px!important;
+  }
+  .storage-tabs button{
+    padding:11px 6px!important;
+    font-size:14.5px!important;
+    border-radius:13px!important;
+  }
+
+  /* 急診申請卡片：改成平板單列舒適比例 */
+  .card{
+    padding:13px!important;
+    border-radius:20px!important;
+    margin-bottom:10px!important;
+  }
+  .drug-row{
+    display:grid!important;
+    grid-template-columns:74px 58px minmax(170px,1fr) 142px 218px!important;
+    gap:9px!important;
+    align-items:center!important;
+  }
+  .storage-col{
+    font-size:20px!important;
+    padding:9px 5px!important;
+    border-radius:13px!important;
+  }
+  .drug-img{width:50px!important;height:50px!important;border-radius:11px!important;}
+  .drug-col{
+    font-size:16px!important;
+    line-height:1.35!important;
+    word-break:break-word!important;
+  }
+  .info-col{
+    max-width:none!important;
+    font-size:13.5px!important;
+    line-height:1.55!important;
+    padding:8px 9px!important;
+    border-radius:13px!important;
+    white-space:normal!important;
+  }
+  .note{font-size:12.5px!important;line-height:1.35!important;}
+  .qty-col{
+    justify-content:flex-end!important;
+    gap:4px!important;
+  }
+  .qty-buttons{gap:4px!important;}
+  .qty-buttons button{
+    min-width:32px!important;
+    padding:6px 6px!important;
+    font-size:13px!important;
+    border-radius:10px!important;
+  }
+  .qty-buttons .max-btn{
+    min-width:42px!important;
+    padding:6px 7px!important;
+    font-size:12.5px!important;
+  }
+  .qty-input{
+    width:54px!important;
+    padding:7px 5px!important;
+    font-size:14px!important;
+    border-radius:12px!important;
+  }
+
+  /* 住院撥補卡片：平板優先維持一列，避免爆版 */
+  .order-card{
+    padding:12px 13px!important;
+    border-radius:20px!important;
+    margin-bottom:10px!important;
+  }
+  .order-row{
+    display:grid!important;
+    grid-template-columns:30px 74px 52px minmax(150px,1fr) 104px 210px 126px!important;
+    gap:7px!important;
+    align-items:center!important;
+  }
+  .order-row .storage{
+    font-size:20px!important;
+    padding:9px 5px!important;
+    border-radius:12px!important;
+  }
+  .order-row .drug-img{width:48px!important;height:48px!important;}
+  .order-row .drug{
+    font-size:15.5px!important;
+    line-height:1.3!important;
+    word-break:break-word!important;
+  }
+  .order-row .req{
+    font-size:13.5px!important;
+    padding:9px 5px!important;
+    border-radius:11px!important;
+  }
+  .order-row .qty-control{
+    gap:3px!important;
+  }
+  .order-row .qty-control button{
+    min-width:29px!important;
+    padding:6px 4px!important;
+    font-size:12.5px!important;
+    border-radius:10px!important;
+  }
+  .order-row .qty-control input{
+    width:50px!important;
+    padding:7px 4px!important;
+    font-size:14.5px!important;
+    border-radius:11px!important;
+  }
+  .order-row .status-select{
+    padding:8px 6px!important;
+    font-size:13px!important;
+    border-radius:11px!important;
+  }
+  .summary-bar{
+    font-size:14.5px!important;
+    padding:11px 14px!important;
+    border-radius:16px!important;
+  }
+  .submit-bar,
+  .bottom-bar{
+    bottom:10px!important;
+    width:calc(100% - 24px)!important;
+    max-width:960px!important;
+    padding:10px!important;
+    border-radius:20px!important;
+  }
+  .submit-btn,.bottom-bar button{
+    padding:13px 10px!important;
+    font-size:15px!important;
+    border-radius:14px!important;
+  }
+}
+
+/* 平板直向或較窄平板：住院列改兩段式，避免欄位太擠 */
+@media (min-width:761px) and (max-width:860px){
+  .order-row{
+    grid-template-columns:34px 82px 56px minmax(210px,1fr) 120px!important;
+    grid-template-areas:
+      "sel storage img drug req"
+      "sel qty qty qty status"!important;
+    row-gap:8px!important;
+  }
+  .order-row .select-col{grid-area:sel!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+  .order-row .storage{grid-area:storage!important;}
+  .order-row .drug-img-wrap{grid-area:img!important;}
+  .order-row .drug{grid-area:drug!important;}
+  .order-row .req{grid-area:req!important;}
+  .order-row .qty-control{grid-area:qty!important;justify-content:flex-start!important;}
+  .order-row .status-wrap{grid-area:status!important;}
+  .order-row .qty-control button{min-width:36px!important;padding:7px 8px!important;}
+  .order-row .qty-control input{width:66px!important;}
+
+  .drug-row{
+    grid-template-columns:72px 56px minmax(180px,1fr) 132px!important;
+    grid-template-areas:
+      "storage img drug info"
+      "storage qty qty qty"!important;
+  }
+  .drug-row .storage-col{grid-area:storage!important;align-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+  .drug-row .drug-img-wrap{grid-area:img!important;}
+  .drug-row .drug-col{grid-area:drug!important;}
+  .drug-row .info-col{grid-area:info!important;}
+  .drug-row .qty-col{grid-area:qty!important;justify-content:flex-start!important;}
+  .qty-buttons button{min-width:38px!important;padding:7px 8px!important;}
+  .qty-input{width:66px!important;}
+}
+
+/* 手機版：單卡片分區，底部按鈕不遮內容 */
+@media (max-width:760px){
+  #loginView{padding:14px!important;align-items:flex-start!important;padding-top:28px!important;}
+  .login-card{width:100%!important;max-width:420px!important;padding:28px 22px 22px!important;border-radius:22px!important;}
+  .login-card .system-title{font-size:23px!important;}
+  .login-card .subtitle{font-size:14px!important;}
+
+  .app-page,.ipd-page{
+    width:100%!important;
+    max-width:none!important;
+    padding:12px 10px 168px!important;
+  }
+  .header-card{padding:18px 14px!important;border-radius:20px!important;margin-bottom:12px!important;}
+  .system-title{font-size:22px!important;}
+  .hospital{font-size:14px!important;}
+  .user-info{font-size:12.5px!important;line-height:1.5!important;}
+  .search-box,.toolbar,.storage-tabs{border-radius:18px!important;padding:10px!important;margin-bottom:10px!important;}
+  .storage-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;}
+  .storage-tabs button{font-size:14px!important;padding:10px 6px!important;}
+
+  .drug-row{
+    display:grid!important;
+    grid-template-columns:72px 58px 1fr!important;
+    gap:9px!important;
+    padding:13px!important;
+    border-radius:20px!important;
+  }
+  .drug-row .storage-col{grid-column:1/2!important;grid-row:1/3!important;font-size:20px!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+  .drug-row .drug-img-wrap{grid-column:2/3!important;grid-row:1/2!important;}
+  .drug-row .drug-col{grid-column:3/4!important;grid-row:1/2!important;font-size:16px!important;line-height:1.35!important;}
+  .drug-row .info-col{grid-column:2/4!important;grid-row:2/3!important;max-width:none!important;white-space:normal!important;font-size:13.5px!important;line-height:1.5!important;}
+  .drug-row .qty-col{grid-column:1/4!important;grid-row:3/4!important;justify-content:center!important;gap:5px!important;padding-top:2px!important;}
+  .qty-buttons button{min-width:38px!important;padding:8px 8px!important;}
+  .qty-buttons .max-btn{min-width:48px!important;}
+  .qty-input{width:64px!important;padding:8px!important;}
+
+  .order-row{
+    display:grid!important;
+    grid-template-columns:36px 76px 54px 1fr!important;
+    grid-template-areas:
+      "sel storage img drug"
+      "sel req req req"
+      "qty qty qty qty"
+      "status status status status"!important;
+    gap:8px!important;
+  }
+  .order-row .select-col{grid-area:sel!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+  .order-row .storage{grid-area:storage!important;font-size:20px!important;padding:9px 5px!important;}
+  .order-row .drug-img-wrap{grid-area:img!important;}
+  .order-row .drug{grid-area:drug!important;font-size:16px!important;line-height:1.3!important;}
+  .order-row .req{grid-area:req!important;font-size:14px!important;text-align:left!important;padding:9px 10px!important;}
+  .order-row .qty-control{grid-area:qty!important;justify-content:center!important;gap:5px!important;}
+  .order-row .status-wrap{grid-area:status!important;}
+  .order-row .qty-control button{min-width:38px!important;padding:8px 8px!important;}
+  .order-row .qty-control input{width:72px!important;padding:8px!important;}
+  .order-row .status-select{font-size:14.5px!important;padding:10px!important;}
+  .bottom-bar{grid-template-columns:1fr!important;gap:7px!important;bottom:8px!important;width:calc(100% - 20px)!important;padding:9px!important;}
+  .submit-bar{bottom:8px!important;width:calc(100% - 20px)!important;padding:9px!important;}
+}
+
+
+
+/* =========================================================
+   購物車卡片版：平板 / 手機舒適閱讀版
+   只調整版面，不更動登入、申請、撥補與資料傳送功能
+   ========================================================= */
+@media (max-width:1100px){
+  .app-page,
+  .ipd-page{
+    max-width:760px!important;
+    padding:14px 12px 116px!important;
+  }
+
+  .header-card{
+    padding:18px 16px!important;
+    border-radius:20px!important;
+    margin-bottom:12px!important;
+  }
+  .system-title{font-size:23px!important;}
+  .subtitle{font-size:13px!important;}
+
+  .search-box,
+  .toolbar{
+    padding:10px!important;
+    border-radius:16px!important;
+    margin-bottom:10px!important;
+  }
+  .search-box input,
+  .toolbar input{
+    height:46px!important;
+    font-size:16px!important;
+  }
+
+  .storage-tabs{
+    gap:7px!important;
+    padding:8px!important;
+    border-radius:16px!important;
+    margin-bottom:12px!important;
+  }
+  .storage-tabs button{
+    padding:10px 6px!important;
+    font-size:14px!important;
+    border-radius:12px!important;
+  }
+
+  /* 急診申請：改為像購物車商品牆的雙欄卡片 */
+  #drugList{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:14px!important;
+    align-items:stretch!important;
+  }
+  #drugList .loading,
+  #drugList .empty{
+    grid-column:1/-1!important;
+  }
+  .card.drug-row{
+    display:flex!important;
+    flex-direction:column!important;
+    position:relative!important;
+    min-width:0!important;
+    min-height:100%!important;
+    padding:12px!important;
+    margin:0!important;
+    border-radius:20px!important;
+    gap:8px!important;
+    text-align:center!important;
+  }
+  .drug-row .storage-col{
+    position:absolute!important;
+    right:10px!important;
+    top:10px!important;
+    z-index:2!important;
+    min-width:58px!important;
+    max-width:none!important;
+    padding:6px 10px!important;
+    border-radius:12px!important;
+    font-size:20px!important;
+    line-height:1.1!important;
+    color:#20384a!important;
+    background:rgba(255,255,255,.92)!important;
+    box-shadow:0 6px 16px rgba(30,80,120,.18)!important;
+  }
+  .drug-row .drug-img-wrap{
+    width:100%!important;
+    height:190px!important;
+    order:1!important;
+    border-radius:16px!important;
+    background:rgba(248,251,253,.72)!important;
+    overflow:hidden!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .drug-row .drug-img{
+    width:100%!important;
+    height:100%!important;
+    max-width:none!important;
+    max-height:none!important;
+    object-fit:contain!important;
+    border:none!important;
+    border-radius:16px!important;
+    padding:8px!important;
+    box-shadow:none!important;
+  }
+  .drug-row .drug-col{
+    order:2!important;
+    width:100%!important;
+    font-size:18px!important;
+    line-height:1.35!important;
+    color:#4b5560!important;
+    text-align:center!important;
+    min-height:48px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .drug-row .info-col{
+    order:3!important;
+    width:100%!important;
+    max-width:none!important;
+    padding:8px 10px!important;
+    font-size:14px!important;
+    line-height:1.45!important;
+    text-align:center!important;
+    white-space:normal!important;
+    border-radius:14px!important;
+  }
+  .drug-row .note{
+    margin-top:4px!important;
+    font-size:12px!important;
+  }
+  .drug-row .qty-col{
+    order:4!important;
+    width:100%!important;
+    justify-content:center!important;
+    gap:5px!important;
+    margin-top:auto!important;
+    flex-wrap:wrap!important;
+  }
+  .drug-row .qty-buttons{
+    gap:4px!important;
+  }
+  .drug-row .qty-buttons button,
+  .drug-row .qty-control button{
+    min-width:34px!important;
+    padding:7px 8px!important;
+    border-radius:11px!important;
+    font-size:14px!important;
+  }
+  .drug-row .qty-buttons .max-btn{
+    min-width:54px!important;
+  }
+  .drug-row .qty-input{
+    width:58px!important;
+    padding:8px 6px!important;
+    font-size:15px!important;
+  }
+
+  /* 住院撥補：也改為雙欄卡片，操作區集中在下方 */
+  #orderList{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:14px!important;
+    align-items:stretch!important;
+  }
+  #orderList .loading,
+  #orderList .empty{
+    grid-column:1/-1!important;
+  }
+  .order-card{
+    margin:0!important;
+    padding:12px!important;
+    border-radius:20px!important;
+    min-width:0!important;
+  }
+  .order-row{
+    display:flex!important;
+    flex-direction:column!important;
+    position:relative!important;
+    gap:8px!important;
+    text-align:center!important;
+    align-items:stretch!important;
+  }
+  .order-row .select-col{
+    position:absolute!important;
+    top:6px!important;
+    left:6px!important;
+    z-index:3!important;
+    width:34px!important;
+    height:34px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    background:rgba(255,255,255,.9)!important;
+    border-radius:10px!important;
+    box-shadow:0 6px 16px rgba(30,80,120,.15)!important;
+  }
+  .order-row .select-col input{
+    width:19px!important;
+    height:19px!important;
+  }
+  .order-row .storage{
+    position:absolute!important;
+    top:6px!important;
+    right:6px!important;
+    z-index:3!important;
+    min-width:58px!important;
+    padding:6px 10px!important;
+    border-radius:12px!important;
+    font-size:20px!important;
+    color:#20384a!important;
+    background:rgba(255,255,255,.92)!important;
+    box-shadow:0 6px 16px rgba(30,80,120,.18)!important;
+  }
+  .order-row .drug-img-wrap{
+    width:100%!important;
+    height:170px!important;
+    border-radius:16px!important;
+    background:rgba(248,251,253,.72)!important;
+    overflow:hidden!important;
+  }
+  .order-row .drug-img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+    border:none!important;
+    padding:8px!important;
+    box-shadow:none!important;
+  }
+  .order-row .drug{
+    width:100%!important;
+    font-size:17px!important;
+    line-height:1.35!important;
+    text-align:center!important;
+    justify-self:auto!important;
+    min-height:46px!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  .order-row .req{
+    width:100%!important;
+    font-size:15px!important;
+    padding:8px!important;
+    white-space:normal!important;
+  }
+  .order-row .qty-control{
+    width:100%!important;
+    display:flex!important;
+    flex-wrap:wrap!important;
+    justify-content:center!important;
+    gap:5px!important;
+  }
+  .order-row .qty-control button{
+    min-width:38px!important;
+    padding:7px 8px!important;
+    font-size:14px!important;
+    border-radius:11px!important;
+  }
+  .order-row .qty-control input{
+    width:62px!important;
+    padding:8px 6px!important;
+    font-size:15px!important;
+  }
+  .order-row .status-wrap,
+  .order-row .status-select{
+    width:100%!important;
+  }
+  .order-row .status-select{
+    height:42px!important;
+    font-size:14px!important;
+    text-align:center!important;
+  }
+
+  .submit-bar,
+  .bottom-bar{
+    bottom:10px!important;
+    border-radius:18px!important;
+  }
+}
+
+@media (max-width:560px){
+  .app-page,
+  .ipd-page{
+    padding-left:8px!important;
+    padding-right:8px!important;
+  }
+  .header-card{
+    padding:15px 12px!important;
+  }
+  .system-title{font-size:21px!important;}
+  .user-info{font-size:12px!important;line-height:1.5!important;}
+
+  #drugList,
+  #orderList{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+  .card.drug-row,
+  .order-card{
+    padding:8px!important;
+    border-radius:16px!important;
+  }
+  .drug-row .drug-img-wrap,
+  .order-row .drug-img-wrap{
+    height:145px!important;
+    border-radius:13px!important;
+  }
+  .drug-row .storage-col,
+  .order-row .storage{
+    top:7px!important;
+    right:7px!important;
+    min-width:48px!important;
+    padding:5px 7px!important;
+    font-size:17px!important;
+  }
+  .order-row .select-col{
+    top:7px!important;
+    left:7px!important;
+    width:30px!important;
+    height:30px!important;
+  }
+  .drug-row .drug-col,
+  .order-row .drug{
+    font-size:15.5px!important;
+    line-height:1.32!important;
+    min-height:44px!important;
+  }
+  .drug-row .info-col,
+  .order-row .req{
+    font-size:13px!important;
+    padding:7px 6px!important;
+  }
+  .drug-row .qty-buttons button,
+  .drug-row .qty-control button,
+  .order-row .qty-control button{
+    min-width:31px!important;
+    padding:6px 6px!important;
+    font-size:13px!important;
+  }
+  .drug-row .qty-buttons .max-btn{
+    min-width:46px!important;
+  }
+  .drug-row .qty-input,
+  .order-row .qty-control input{
+    width:52px!important;
+    padding:7px 4px!important;
+    font-size:14px!important;
+  }
+  .bottom-bar{
+    grid-template-columns:1fr!important;
+    gap:6px!important;
+  }
+  .bottom-bar button,
+  .submit-btn{
+    padding:12px!important;
+    font-size:15px!important;
+  }
+}
+
+@media (max-width:380px){
+  #drugList,
+  #orderList{
+    gap:7px!important;
+  }
+  .drug-row .drug-img-wrap,
+  .order-row .drug-img-wrap{
+    height:125px!important;
+  }
+  .drug-row .drug-col,
+  .order-row .drug{
+    font-size:14.5px!important;
+  }
+  .drug-row .qty-buttons button,
+  .order-row .qty-control button{
+    min-width:29px!important;
+    padding:6px 5px!important;
+  }
+}
+
+
+
+/* ===== 手機登入下拉選單修正版：改用大按鈕，避免部分手機/LINE/Messenger 內建瀏覽器無法展開 select ===== */
+.mobile-choice{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:6px;
+}
+.mobile-choice button{
+  width:100%;
+  min-height:48px;
+  border-radius:14px;
+  border:1px solid rgba(190,216,229,.95);
+  background:rgba(248,251,253,.9);
+  color:#3d5363;
+  font-size:16px;
+  font-weight:900;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.mobile-choice button.active{
+  background:linear-gradient(135deg,#1f8fcb 0%,#49bbe7 55%,#7ed3f0 100%)!important;
+  color:#fff;
+  border-color:rgba(255,255,255,.85);
+  box-shadow:0 10px 24px rgba(31,143,203,.22)!important;
+}
+.mobile-choice.mode-choice{
+  grid-template-columns:1fr;
+}
+.login-card select.select-fallback{
+  position:absolute!important;
+  left:-9999px!important;
+  width:1px!important;
+  height:1px!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+@media(max-width:760px){
+  #loginView{align-items:flex-start!important;padding-top:18px!important;padding-bottom:32px!important;min-height:100dvh!important;}
+  .login-card{max-width:430px!important;}
+  .mobile-choice button{min-height:52px;font-size:16px;}
+}
+
+
+
+/* ===== 住院撥補頁底部按鈕遮擋修正 =====
+   保留固定底部操作列，但增加內容區底部安全距離，
+   平板與手機都能滑到最後一張卡片，不會被按鈕遮住。 */
+#ipdView .ipd-page{
+  padding-bottom:170px!important;
+}
+#ipdView #orderList{
+  margin-bottom:20px!important;
+}
+#ipdView .bottom-bar{
+  bottom:calc(12px + env(safe-area-inset-bottom, 0px))!important;
+  z-index:9000!important;
+}
+
+@media (min-width:761px) and (max-width:1100px){
+  #ipdView .ipd-page{
+    padding-bottom:180px!important;
+  }
+}
+
+@media (max-width:760px){
+  #ipdView .ipd-page{
+    padding-bottom:245px!important;
+  }
+  #ipdView .bottom-bar{
+    bottom:calc(8px + env(safe-area-inset-bottom, 0px))!important;
+  }
+}
+
+@media (max-width:560px){
+  #ipdView .ipd-page{
+    padding-bottom:260px!important;
+  }
+}
+
+@supports (padding-bottom: constant(safe-area-inset-bottom)){
+  #ipdView .bottom-bar{
+    bottom:calc(12px + constant(safe-area-inset-bottom))!important;
+  }
+}
+</style>
+</head>
+<body>
+<section id="loginView">
+  <div class="login-card">
+    <div class="hospital">台中慈濟醫院藥學部</div>
+    <div class="system-title">急診針劑藥品撥補系統</div>
+    <div class="subtitle">Emergency Replenishment</div>
+    <div class="form-label">員工編號</div>
+    <input id="loginUser" placeholder="請輸入員編" oninput="showStaffName()">
+    <div id="staffNamePreview" style="margin-top:10px;color:#2476a8;font-size:15px;font-weight:800;min-height:22px;text-align:left;"></div>
+    <div class="form-label">登入地點</div>
+    <select id="loginLocation" class="select-fallback" aria-hidden="true"><option value="">請選擇登入地點</option><option value="ED">急診藥局</option><option value="IPD">住院藥局</option></select><div class="mobile-choice" id="loginLocationButtons"><button type="button" data-value="ED" onclick="chooseLoginLocation('ED')">急診藥局</button><button type="button" data-value="IPD" onclick="chooseLoginLocation('IPD')">住院藥局</button></div>
+    <div id="modeBlock"><div class="form-label">撥補模式</div><select id="loginSupplyMode" class="select-fallback" aria-hidden="true"><option value="">請選擇撥補模式</option><option value="weekday">星期一～四</option><option value="holiday">星期五 / 國定假日</option></select><div class="mobile-choice mode-choice" id="loginSupplyModeButtons"><button type="button" data-value="weekday" onclick="chooseSupplyMode('weekday')">星期一～四</button><button type="button" data-value="holiday" onclick="chooseSupplyMode('holiday')">星期五 / 國定假日</button></div></div>
+    <div class="notice">⚠️ 請務必先登入正確員編與地點再開始作業，<br>以免因輸入錯誤導致撥補紀錄無法正確使用。</div>
+    <div class="error" id="loginError"></div>
+    <button class="login-btn" onclick="login()">✓ 進入系統</button>
+    <div class="footer">指導：<strong>陳綺華 部主任・謝蕙霞 主任</strong><br>製作：<strong>李宛怡</strong><br>合心協力・精進專業<div class="copyright">© 2026.05 All Rights Reserved</div></div>
+  </div>
+</section>
+<section id="edView" class="hidden">
+  <div class="app-page">
+    <div class="header-card"><div class="hospital">台中慈濟醫院藥學部</div><div class="system-title">急診針劑藥品撥補申請</div><div class="subtitle">Emergency Replenishment Request</div><div class="user-info" id="edUserInfo"></div></div>
+    <div class="search-box"><input id="edSearchInput" placeholder="搜尋藥品名稱或儲位..." oninput="renderDrugs()"></div>
+    <div class="storage-tabs" id="storageTabs">
+      <button id="tabI" onclick="setStorageTab('I')">I區 <span class="count" id="countI"></span></button>
+      <button id="tabJ" onclick="setStorageTab('J')">J區 <span class="count" id="countJ"></span></button>
+      <button id="tabK" onclick="setStorageTab('K')">K區 <span class="count" id="countK"></span></button>
+      <button id="tabALL" onclick="setStorageTab('ALL')">全部 <span class="count" id="countALL"></span></button>
+    </div>
+    <div id="drugList" class="loading">藥品清單載入中...</div>
+  </div>
+  <div class="submit-bar"><button class="submit-btn" onclick="submitRequest()">送出今日申請</button><button class="secondary-btn" onclick="logout()">返回登入頁</button></div>
+</section>
+<section id="ipdView" class="hidden">
+  <div class="ipd-page">
+    <div class="header-card"><div class="hospital">台中慈濟醫院藥學部</div><div class="system-title">住院藥局撥補作業</div><div class="subtitle">Inpatient Pharmacy Replenishment</div><div class="user-info" id="ipdUserInfo"></div></div>
+    <div class="toolbar"><input id="ipdSearchInput" placeholder="搜尋藥品名稱或儲位..." oninput="renderOrders()"></div>
+    <div class="summary-bar" id="summaryBar">今日待撥補：0 項｜已勾選：0 項</div>
+    <div id="orderList" class="loading">今日申請載入中...</div>
+  </div>
+  <div class="bottom-bar"><button class="btn-select" onclick="toggleAll()">全選 / 取消全選</button><button class="btn-submit" onclick="batchSubmit()">送出撥補</button><button class="btn-back" onclick="logout()">返回登入頁</button></div>
+</section>
+
+<div id="imageModal" class="image-modal" onclick="closeImageModal()">
+  <div class="image-modal-content" onclick="event.stopPropagation()">
+    <button class="image-modal-close" onclick="closeImageModal()">×</button>
+    <img id="modalImage" src="" alt="藥品圖片">
+  </div>
+</div>
+
+<iframe name="hiddenFrame" style="display:none;"></iframe>
+<script>
+const ED_API_URL = "https://script.google.com/macros/s/AKfycby14A-7UJJgh8MrcjSWdurarXyffHX3GzkqKEj7ShrxpfWYqaGGb_u1pNjzaP4aB8Y00g/exec";
+const IPD_API_URL = "https://script.google.com/macros/s/AKfycby14A-7UJJgh8MrcjSWdurarXyffHX3GzkqKEj7ShrxpfWYqaGGb_u1pNjzaP4aB8Y00g/exec";
+let currentUser="", currentUserName="", currentLocation="", currentSupplyMode="weekday";
+let drugs=[], qtyMap={}, submittedMap={};
+let activeStoragePrefix="I";
+let orders=[], selected={}, allSelected=false;
+let staffMap = {};
+
+function showView(id){["loginView","edView","ipdView"].forEach(v=>document.getElementById(v).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");}
+
+function loadStaff(){
+  const cb = "staffCallback_" + Date.now();
+
+  window[cb] = function(data){
+    staffMap = {};
+    (data || []).forEach(item=>{
+      const empNo = String(item.員編 || "").trim();
+      const name = String(item.姓名 || "").trim();
+      if(empNo) staffMap[empNo] = name;
+    });
+    showStaffName();
+    delete window[cb];
+  };
+
+  const s = document.createElement("script");
+  s.src = ED_API_URL + "?mode=staff&callback=" + cb;
+  s.onerror = function(){
+    document.getElementById("staffNamePreview").innerText = "員工清單讀取失敗";
+  };
+  document.body.appendChild(s);
+}
+
+function showStaffName(){
+  const input = document.getElementById("loginUser");
+  const preview = document.getElementById("staffNamePreview");
+  if(!input || !preview) return;
+
+  const empNo = input.value.trim();
+  if(!empNo){
+    preview.innerText = "";
+    return;
+  }
+
+  const name = staffMap[empNo];
+  preview.innerText = name ? "姓名：" + name : "查無對應姓名";
+  preview.style.color = name ? "#2476a8" : "#c47a00";
+}
+
+
+function updateChoiceButtons(groupId, value){
+  const group=document.getElementById(groupId);
+  if(!group)return;
+  group.querySelectorAll('button').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.value===value);
+  });
+}
+function chooseLoginLocation(value){
+  const sel=document.getElementById('loginLocation');
+  sel.value=value;
+  updateChoiceButtons('loginLocationButtons', value);
+  sel.dispatchEvent(new Event('change'));
+  document.getElementById('loginError').innerText='';
+}
+function chooseSupplyMode(value){
+  const sel=document.getElementById('loginSupplyMode');
+  sel.value=value;
+  updateChoiceButtons('loginSupplyModeButtons', value);
+  document.getElementById('loginError').innerText='';
+}
+
+function login(){
+  const user=document.getElementById("loginUser").value.trim();
+  const loc=document.getElementById("loginLocation").value;
+  const supplyMode=document.getElementById("loginSupplyMode").value;
+  if(!user){document.getElementById("loginError").innerText="請輸入員編";return;}
+  if(!loc){document.getElementById("loginError").innerText="請選擇登入地點";return;}
+  if(!staffMap[user]){
+    document.getElementById("loginError").innerText="查無此員編，請確認後再登入";
+    return;
+  }
+  if(loc==="ED"&&!supplyMode){document.getElementById("loginError").innerText="請選擇撥補模式";return;}
+  document.getElementById("loginError").innerText="";
+  currentUser=user; currentUserName=staffMap[user] || ""; currentLocation=loc; currentSupplyMode=loc==="ED"?supplyMode:"weekday";
+  localStorage.setItem("user",currentUser); localStorage.setItem("userName",currentUserName); localStorage.setItem("location",currentLocation);
+  if(loc==="ED"){localStorage.setItem("supplyMode",currentSupplyMode);initED();showView("edView");}
+  else{localStorage.removeItem("supplyMode");initIPD();showView("ipdView");}
+}
+document.getElementById("loginLocation").addEventListener("change",function(){const m=document.getElementById("modeBlock");updateChoiceButtons("loginLocationButtons", this.value);if(this.value==="IPD"){m.style.display="none";document.getElementById("loginSupplyMode").value="";updateChoiceButtons("loginSupplyModeButtons", "");}else{m.style.display="block";}});
+document.getElementById("loginLocation").dispatchEvent(new Event("change"));
+loadStaff();
+function logout(){currentUser="";currentUserName="";currentLocation="";currentSupplyMode="weekday";drugs=[];qtyMap={};submittedMap={};orders=[];selected={};allSelected=false;showView("loginView");}
+
+function getSupplyModeText(){return currentSupplyMode==="holiday"?"星期五 / 國定假日":"星期一～四";}
+function initED(){document.getElementById("edUserInfo").innerText="登入員編："+currentUser+(currentUserName?"｜姓名："+currentUserName:"")+"｜地點：急診藥局｜模式："+getSupplyModeText();drugs=[];qtyMap={};submittedMap={};document.getElementById("drugList").innerHTML="<div class='loading'>藥品清單載入中...</div>";loadDrugs();}
+function getLimitQty(i){const d=drugs[i]||{};const w=Number(d.平日上限量||d.上限量||0);const h=Number(d.週五假日上限量||d.上限量||0);return currentSupplyMode==="holiday"?h:w;}
+function loadDrugs(){const cb="drugCallback_"+Date.now();window[cb]=function(data){drugs=data||[];drugs.forEach((d,i)=>qtyMap[i]=0);renderDrugs();delete window[cb];};const s=document.createElement("script");s.src=ED_API_URL+"?callback="+cb;s.onerror=function(){document.getElementById("drugList").innerHTML="<div class='empty'>藥品清單讀取失敗，請確認 Apps Script URL。</div>";};document.body.appendChild(s);}
+function getStoragePrefix(storage){
+  return String(storage || "").trim().substring(0,1).toUpperCase();
+}
+function setStorageTab(prefix){
+  activeStoragePrefix = prefix;
+  renderDrugs();
+}
+function updateStorageTabs(){
+  const counts = {I:0,J:0,K:0,ALL:drugs.length};
+  drugs.forEach(d=>{
+    const p=getStoragePrefix(d.儲位);
+    if(counts[p] !== undefined) counts[p]++;
+  });
+  ["I","J","K","ALL"].forEach(p=>{
+    const btn=document.getElementById("tab"+p);
+    const count=document.getElementById("count"+p);
+    if(btn) btn.classList.toggle("active", activeStoragePrefix===p);
+    if(count) count.innerText = "(" + (counts[p] || 0) + ")";
+  });
+}
+function renderDrugs(){
+  const kw=document.getElementById("edSearchInput").value.trim().toLowerCase();
+  const list=document.getElementById("drugList");
+  updateStorageTabs();
+
+  let html="",count=0;
+
+  drugs.forEach((d,i)=>{
+    const name=String(d.藥品名稱||"");
+    const storage=String(d.儲位||"");
+    const storagePrefix=getStoragePrefix(storage);
+    const limit=getLimitQty(i);
+    const step=limit<10?5:10;
+
+    if(activeStoragePrefix !== "ALL" && storagePrefix !== activeStoragePrefix) return;
+
+    if(kw && !name.toLowerCase().includes(kw) && !storage.toLowerCase().includes(kw)) return;
+
+    count++;
+
+    html+=`<div class="card drug-row ${submittedMap[i]?"submitted":""}">
+      <div class="col storage-col">${d.儲位||"-"}</div>
+      <div class="col drug-img-wrap">${d.圖片網址?`<img class="drug-img" src="${d.圖片網址}" onclick="previewImage('${d.圖片網址}')" onerror="this.style.display='none'">`:""}</div>
+      <div class="col drug-col">${d.藥品名稱}${submittedMap[i]?`<span style="color:#138a4b;font-size:13px;margin-left:6px;">✔ 已申請</span>`:""}</div>
+      <div class="col info-col">
+        <div>庫存上限量：${limit}</div>
+        ${d.備註?`<div class="note">⚠️備註:${d.備註}</div>`:""}
+      </div>
+      <div class="col qty-col">
+        <div class="qty-buttons">
+          <button onclick="changeQty(${i},-${step})">-${step}</button>
+          <button onclick="changeQty(${i},-1)">-</button>
+        </div>
+        <input class="qty-input" type="number" min="0" max="${limit}" value="${qtyMap[i]||0}" onchange="setQty(${i},this.value)">
+        <div class="qty-buttons">
+          <button onclick="changeQty(${i},1)">+</button>
+          <button onclick="changeQty(${i},${step})">+${step}</button>
+          <button class="max-btn" onclick="setMaxQty(${i})">MAX</button>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  list.innerHTML=count?html:`<div class='empty'>${activeStoragePrefix==="ALL"?"全部":activeStoragePrefix+"區"}目前查無藥品資料</div>`;
+}
+function changeQty(i,a){const max=getLimitQty(i);qtyMap[i]=Number(qtyMap[i]||0)+a;if(qtyMap[i]<0)qtyMap[i]=0;if(qtyMap[i]>max)qtyMap[i]=max;renderDrugs();}
+function setQty(i,v){let n=Number(v),max=getLimitQty(i);if(isNaN(n)||n<0)n=0;if(n>max){n=max;alert("申請量不可超過目前模式的庫存上限量："+max);}qtyMap[i]=n;renderDrugs();}
+function setMaxQty(i){qtyMap[i]=getLimitQty(i);renderDrugs();}
+function submitRequest(){const items=drugs.map((d,i)=>({drug:d,qty:Number(qtyMap[i]||0),index:i})).filter(x=>x.qty>0);if(!items.length){alert("尚未輸入任何申請量");return;}if(!confirm("確認送出 "+items.length+" 項藥品申請？"))return;const payload=items.map(x=>({儲位:x.drug.儲位,藥品名稱:x.drug.藥品名稱,常備量:x.drug.常備量,上限量:getLimitQty(x.index),申請量:x.qty,申請人:currentUser,圖片網址:x.drug.圖片網址||""}));postForm(ED_API_URL,payload);alert("已送出 "+items.length+" 項申請");items.forEach(x=>{qtyMap[x.index]=0;submittedMap[x.index]=true;});renderDrugs();}
+
+function initIPD(){document.getElementById("ipdUserInfo").innerText="登入員編："+currentUser+(currentUserName?"｜姓名："+currentUserName:"")+"｜地點：住院藥局";orders=[];selected={};allSelected=false;document.getElementById("orderList").innerHTML="<div class='loading'>今日申請載入中...</div>";loadOrders();}
+function loadOrders(){const cb="orderCallback_"+Date.now();window[cb]=function(data){orders=(data||[]).filter(o=>o.狀態==="待撥補");orders.forEach((o,i)=>{o.撥補量=o.申請量;o.狀態選擇="待撥補";selected[i]=false;});renderOrders();delete window[cb];};const s=document.createElement("script");s.src=IPD_API_URL+"?mode=requests&callback="+cb;s.onerror=function(){document.getElementById("orderList").innerHTML="<div class='empty'>資料讀取失敗，請確認 Apps Script URL。</div>";};document.body.appendChild(s);}
+function renderOrders(){const kw=document.getElementById("ipdSearchInput").value.trim().toLowerCase();const list=document.getElementById("orderList");let html="",count=0;orders.forEach((o,i)=>{const text=`${o.儲位||""} ${o.藥品名稱||""}`.toLowerCase();if(kw&&!text.includes(kw))return;count++;html+=`<div class="order-card"><div class="order-row"><div class="select-col"><input type="checkbox" ${selected[i]?"checked":""} onchange="selected[${i}]=this.checked;if(this.checked){if(orders[${i}].狀態選擇==='待撥補'){orders[${i}].狀態選擇='已撥補';}}else{if(orders[${i}].狀態選擇==='已撥補'){orders[${i}].狀態選擇='待撥補';}}renderOrders();"></div><div class="storage">${o.儲位||"-"}</div><div class="drug-img-wrap">${o.圖片網址?`<img class="drug-img" src="${o.圖片網址}" onclick="previewImage('${o.圖片網址}')" onerror="this.style.display='none'">`:""}</div><div class="drug">${o.藥品名稱}</div><div class="req">申請量：<b>${o.申請量}</b></div><div class="qty-control"><button onclick="changeDispenseQty(${i},-10)">-10</button><button onclick="changeDispenseQty(${i},-1)">-</button><input type="number" min="0" value="${o.撥補量}" onchange="setDispenseQty(${i},this.value)"><button onclick="changeDispenseQty(${i},1)">+</button><button onclick="changeDispenseQty(${i},10)">+10</button></div><div class="status-wrap"><select class="status-select ${o.狀態選擇==="待撥補"?"status-pending":o.狀態選擇==="已撥補"?"status-ok":o.狀態選擇==="缺貨/不給"?"status-stockout":"status-edit"}" onchange="selected[${i}]=true;orders[${i}].狀態選擇=this.value;if(this.value==='缺貨/不給'){orders[${i}].撥補量=0;}renderOrders();"><option ${o.狀態選擇==="待撥補"?"selected":""}>待撥補</option><option ${o.狀態選擇==="已撥補"?"selected":""}>已撥補</option><option ${o.狀態選擇==="缺貨/不給"?"selected":""}>缺貨/不給</option><option ${o.狀態選擇==="數量修改"?"selected":""}>數量修改</option></select></div></div></div>`;});if(!count)html="<div class='empty'>目前沒有待撥補申請</div>";document.getElementById("summaryBar").innerText="今日待撥補："+orders.length+" 項｜已勾選："+orders.filter((_,i)=>selected[i]).length+" 項";list.innerHTML=html;}
+function changeDispenseQty(i,a){selected[i]=true;let n=Number(orders[i].撥補量||0)+a;if(n<0)n=0;orders[i].撥補量=n;if(n===0)orders[i].狀態選擇="缺貨/不給";else if(n!=Number(orders[i].申請量))orders[i].狀態選擇="數量修改";else orders[i].狀態選擇="待撥補";renderOrders();}
+function setDispenseQty(i,v){selected[i]=true;let n=Number(v);if(isNaN(n)||n<0)n=0;orders[i].撥補量=n;if(n===0)orders[i].狀態選擇="缺貨/不給";else if(n!=Number(orders[i].申請量))orders[i].狀態選擇="數量修改";else orders[i].狀態選擇="待撥補";renderOrders();}
+function toggleAll(){allSelected=!allSelected;orders.forEach((_,i)=>selected[i]=allSelected);renderOrders();}
+function batchSubmit(){const send=orders.filter((_,i)=>selected[i]);if(!send.length){alert("請先勾選要處理的品項");return;}if(!confirm("確認批次送出 "+send.length+" 項撥補處理？"))return;const payload=send.map(o=>{let status=o.狀態選擇||"待撥補";if(status==="待撥補")status="已撥補";if(Number(o.撥補量)===0)status="缺貨/不給";return{action:"updateStatus",rowIndex:o.rowIndex,撥補量:o.撥補量,撥補人:currentUser,狀態:status};});postForm(IPD_API_URL,payload);alert("已批次送出 "+send.length+" 項");orders=orders.filter((_,i)=>!selected[i]);selected={};allSelected=false;renderOrders();setTimeout(loadOrders,1200);}
+function previewImage(url){
+  if(!url)return;
+  const modal=document.getElementById('imageModal');
+  const img=document.getElementById('modalImage');
+  img.src=url;
+  modal.classList.add('show');
+}
+function closeImageModal(){
+  const modal=document.getElementById('imageModal');
+  const img=document.getElementById('modalImage');
+  modal.classList.remove('show');
+  img.src='';
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape') closeImageModal();
+});
+function postForm(url,payload){const form=document.createElement("form");form.method="POST";form.action=url;form.target="hiddenFrame";form.style.display="none";const input=document.createElement("input");input.type="hidden";input.name="data";input.value=JSON.stringify(payload);form.appendChild(input);document.body.appendChild(form);form.submit();setTimeout(()=>form.remove(),1000);}
+</script>
+</body>
+</html>
